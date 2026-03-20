@@ -10,7 +10,7 @@ import type { NewsItem } from "@shared/schema";
 
 const topicConfig: Record<string, { label: string; icon: typeof Wrench; color: string }> = {
   tools: { label: "Tools", icon: Wrench, color: "bg-blue-500/20 text-blue-400 border-blue-500/30" },
-  research: { label: "Research", icon: FlaskConical, color: "bg-purple-500/20 text-purple-400 border-purple-500/30" },
+  research: { label: "Onderzoek", icon: FlaskConical, color: "bg-purple-500/20 text-purple-400 border-purple-500/30" },
   business: { label: "Business", icon: Briefcase, color: "bg-amber-500/20 text-amber-400 border-amber-500/30" },
   trends: { label: "Trends", icon: TrendingUp, color: "bg-green-500/20 text-green-400 border-green-500/30" },
 };
@@ -40,7 +40,7 @@ function NewsCard({ item, onMarkRead }: { item: NewsItem; onMarkRead: (id: numbe
               data-testid={`button-mark-read-${item.id}`}
             >
               <Check className="w-3 h-3 mr-1" />
-              Read
+              Gelezen
             </Button>
           )}
         </div>
@@ -96,7 +96,6 @@ export default function NewsPage() {
     return items.filter((item) => item.topic === activeTab);
   }, [items, activeTab]);
 
-  // Sort by date descending
   const sortedItems = useMemo(() => {
     return [...filteredItems].sort((a, b) => new Date(b.publishDate).getTime() - new Date(a.publishDate).getTime());
   }, [filteredItems]);
@@ -104,9 +103,9 @@ export default function NewsPage() {
   const unreadCount = items.filter((i) => i.isRead !== 1).length;
 
   const tabs = [
-    { value: "all", label: "All", count: items.length },
+    { value: "all", label: "Alles", count: items.length },
     { value: "tools", label: "Tools", count: items.filter((i) => i.topic === "tools").length },
-    { value: "research", label: "Research", count: items.filter((i) => i.topic === "research").length },
+    { value: "research", label: "Onderzoek", count: items.filter((i) => i.topic === "research").length },
     { value: "business", label: "Business", count: items.filter((i) => i.topic === "business").length },
   ];
 
@@ -114,11 +113,11 @@ export default function NewsPage() {
     <div className="p-6 max-w-4xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-xl font-semibold" data-testid="text-page-title">News Feed</h1>
+          <h1 className="text-xl font-semibold" data-testid="text-page-title">Nieuwsfeed</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Fitness & personal training industry news
+            Fitness & personal training industrie nieuws
             {unreadCount > 0 && (
-              <span className="ml-2 text-primary">{unreadCount} unread</span>
+              <span className="ml-2 text-primary">{unreadCount} ongelezen</span>
             )}
           </p>
         </div>
@@ -144,7 +143,7 @@ export default function NewsPage() {
           </div>
         ) : sortedItems.length === 0 ? (
           <div className="text-center py-16 text-muted-foreground">
-            <p className="text-sm">No news items found</p>
+            <p className="text-sm">Geen nieuwsberichten gevonden</p>
           </div>
         ) : (
           <div className="space-y-3">

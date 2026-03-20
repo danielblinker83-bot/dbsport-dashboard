@@ -33,6 +33,14 @@ export async function registerRoutes(
     res.json(post);
   });
 
+  app.patch("/api/instagram/:id/status", async (req, res) => {
+    const id = parseInt(req.params.id);
+    const { status, sortOrder } = req.body;
+    const post = await storage.updateInstagramPost(id, { status, sortOrder });
+    if (!post) return res.status(404).json({ error: "Not found" });
+    res.json(post);
+  });
+
   app.delete("/api/instagram/:id", async (req, res) => {
     await storage.deleteInstagramPost(parseInt(req.params.id));
     res.json({ ok: true });
@@ -92,20 +100,89 @@ export async function registerRoutes(
     res.json({ ok: true });
   });
 
+  // CSV Export endpoint
+  app.get("/api/export/:type", async (req, res) => {
+    const { type } = req.params;
+    let rows: Record<string, unknown>[] = [];
+    let filename = "export.csv";
+
+    if (type === "instagram") {
+      const posts = await storage.getInstagramPosts();
+      rows = posts.map(p => ({
+        ID: p.id,
+        Caption: p.caption,
+        Type: p.postType,
+        Status: p.status,
+        Pillar: p.contentPillar || "",
+        "Scheduled Date": p.scheduledDate || "",
+        "Published Date": p.publishedDate || "",
+        Hashtags: p.hashtags ? JSON.parse(p.hashtags).join(", ") : "",
+      }));
+      filename = "instagram-posts.csv";
+    } else if (type === "competitors") {
+      const comps = await storage.getCompetitors();
+      rows = comps.map(c => ({
+        Naam: c.name,
+        Platform: c.platform,
+        Handle: c.handle,
+        Followers: c.followers,
+        Engagement: c.avgEngagement,
+        Frequentie: c.postingFrequency,
+        Trend: c.growthTrend,
+      }));
+      filename = "competitors.csv";
+    } else if (type === "calendar") {
+      const events = await storage.getCalendarEvents();
+      rows = events.map(e => ({
+        Titel: e.title,
+        Platform: e.platform,
+        Datum: e.date,
+        Status: e.status,
+        Type: e.postType,
+      }));
+      filename = "content-calendar.csv";
+    } else {
+      return res.status(400).json({ error: "Unknown export type" });
+    }
+
+    if (rows.length === 0) {
+      return res.status(404).json({ error: "No data" });
+    }
+
+    const headers = Object.keys(rows[0]);
+    const csvLines = [
+      headers.join(","),
+      ...rows.map(row =>
+        headers.map(h => {
+          const val = String(row[h] ?? "");
+          return val.includes(",") || val.includes('"') || val.includes("\n")
+            ? `"${val.replace(/"/g, '""')}"`
+            : val;
+        }).join(",")
+      ),
+    ];
+
+    res.setHeader("Content-Type", "text/csv");
+    res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+    res.send(csvLines.join("\n"));
+  });
+
   // Seed endpoint for demo data
   app.post("/api/seed", async (_req, res) => {
-    // Instagram posts
+    // Instagram posts with content pillars and kanban statuses
     const igPosts = [
-      { caption: "5 tips voor betere squats 💪", postType: "carousel", status: "published", publishedDate: "2026-03-15", hashtags: JSON.stringify(["#fitness", "#squats", "#personaltrainer"]) },
-      { caption: "Client spotlight: Marco's transformatie", postType: "reel", status: "published", publishedDate: "2026-03-17", hashtags: JSON.stringify(["#transformation", "#dbsport"]) },
-      { caption: "HYROX Rotterdam voorbereiding", postType: "carousel", status: "scheduled", scheduledDate: "2026-03-22", hashtags: JSON.stringify(["#hyrox", "#rotterdam"]) },
-      { caption: "Voeding mythes ontkracht", postType: "carousel", status: "draft", hashtags: JSON.stringify(["#nutrition", "#mythbusting"]) },
-      { caption: "Boxing basics voor beginners", postType: "reel", status: "draft", hashtags: JSON.stringify(["#boxing", "#beginners"]) },
-      { caption: "Duo training voordelen", postType: "single", status: "scheduled", scheduledDate: "2026-03-25", hashtags: JSON.stringify(["#duotraining", "#motivation"]) },
-      { caption: "Ochtend routine van een personal trainer", postType: "story", status: "backlog", hashtags: JSON.stringify(["#morningroutine", "#trainer"]) },
-      { caption: "Top 3 stretching oefeningen", postType: "carousel", status: "backlog", hashtags: JSON.stringify(["#stretching", "#flexibility"]) },
-      { caption: "Small group training highlight", postType: "reel", status: "backlog", hashtags: JSON.stringify(["#smallgroup", "#teamwork"]) },
-      { caption: "Waarom personal training werkt", postType: "carousel", status: "scheduled", scheduledDate: "2026-03-28", hashtags: JSON.stringify(["#personaltraining", "#results"]) },
+      { caption: "5 tips voor betere squats 💪 Veel mensen maken dezelfde fouten bij squats. Hier zijn mijn top 5 tips voor een betere techniek.", postType: "carousel", status: "gepost", contentPillar: "expertise", publishedDate: "2026-03-15", hashtags: JSON.stringify(["#fitness", "#squats", "#personaltrainer", "#rotterdam"]), sortOrder: 0 },
+      { caption: "Geen zin om te trainen? Dat heb ik ook weleens. Maar hier is waarom je toch moet gaan...", postType: "reel", status: "gepost", contentPillar: "motivatie", publishedDate: "2026-03-17", hashtags: JSON.stringify(["#motivatie", "#training", "#dbsport"]), sortOrder: 1 },
+      { caption: "HYROX Rotterdam voorbereiding — 8-weeks trainingsplan voor beginners", postType: "carousel", status: "ingepland", contentPillar: "expertise", scheduledDate: "2026-03-22", hashtags: JSON.stringify(["#hyrox", "#rotterdam", "#trainingsplan"]), sortOrder: 0 },
+      { caption: "Duo training: samen trainen is 2x zo effectief. Neem je vriend(in) mee!", postType: "single", status: "ingepland", contentPillar: "aanbod", scheduledDate: "2026-03-25", hashtags: JSON.stringify(["#duotraining", "#motivation", "#dbsport"]), sortOrder: 1 },
+      { caption: "Voeding mythes ontkracht — deel 1: Koolhydraten zijn niet de vijand", postType: "carousel", status: "visual_klaar", contentPillar: "expertise", hashtags: JSON.stringify(["#nutrition", "#mythbusting", "#gezondeten"]), sortOrder: 0 },
+      { caption: "Boxing basics voor beginners. 3 simpele combinaties die iedereen kan leren.", postType: "reel", status: "tekst_klaar", contentPillar: "expertise", hashtags: JSON.stringify(["#boxing", "#beginners", "#workout"]), sortOrder: 0 },
+      { caption: "Zo ziet een typische ochtend eruit als personal trainer in Rotterdam", postType: "reel", status: "tekst_klaar", contentPillar: "behind_the_scenes", hashtags: JSON.stringify(["#morningroutine", "#personaltrainer", "#rotterdam"]), sortOrder: 1 },
+      { caption: "Top 3 stretching oefeningen die je elke dag zou moeten doen", postType: "carousel", status: "idee", contentPillar: "expertise", hashtags: JSON.stringify(["#stretching", "#flexibility", "#recovery"]), sortOrder: 0 },
+      { caption: "Small group training highlight — de sfeer van teamwork", postType: "reel", status: "idee", contentPillar: "aanbod", hashtags: JSON.stringify(["#smallgroup", "#teamwork", "#dbsport"]), sortOrder: 1 },
+      { caption: "Waarom ik personal trainer ben geworden — mijn verhaal", postType: "carousel", status: "idee", contentPillar: "persoonlijk", hashtags: JSON.stringify(["#personaltraining", "#mijnverhaal", "#dbsport"]), sortOrder: 2 },
+      { caption: "3 fouten die ik maakte als beginnend trainer (en wat jij ervan kunt leren)", postType: "reel", status: "idee", contentPillar: "persoonlijk", hashtags: JSON.stringify(["#fouten", "#groei", "#personaltrainer"]), sortOrder: 3 },
+      { caption: "De beste warming-up voor krachttraining (die bijna niemand doet)", postType: "carousel", status: "visual_klaar", contentPillar: "expertise", hashtags: JSON.stringify(["#warmup", "#krachttraining", "#tips"]), sortOrder: 1 },
     ];
     for (const p of igPosts) await storage.createInstagramPost(p);
 
@@ -137,7 +214,7 @@ export async function registerRoutes(
     const cal = [
       { title: "IG Carousel: Squat Tips", platform: "instagram", date: "2026-03-15", status: "posted", color: "#E1306C", postType: "carousel" },
       { title: "YT Video: HYROX Prep", platform: "youtube", date: "2026-03-16", status: "posted", color: "#FF0000", postType: "video" },
-      { title: "IG Reel: Client Spotlight", platform: "instagram", date: "2026-03-17", status: "posted", color: "#E1306C", postType: "reel" },
+      { title: "IG Reel: Motivatie", platform: "instagram", date: "2026-03-17", status: "posted", color: "#E1306C", postType: "reel" },
       { title: "Blog: Fitness Mythes", platform: "blog", date: "2026-03-18", status: "posted", color: "#0DA532", postType: "article" },
       { title: "IG Carousel: HYROX Prep", platform: "instagram", date: "2026-03-22", status: "scheduled", color: "#E1306C", postType: "carousel" },
       { title: "LinkedIn: Training Tips", platform: "linkedin", date: "2026-03-23", status: "scheduled", color: "#0077B5", postType: "post" },

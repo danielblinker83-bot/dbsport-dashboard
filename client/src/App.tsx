@@ -13,6 +13,8 @@ import AnalyticsPage from "@/pages/analytics";
 import CalendarPage from "@/pages/calendar";
 import CompetitorsPage from "@/pages/competitors";
 import NewsPage from "@/pages/news";
+import SEOPage from "@/pages/seo";
+import NotionTasksPage from "@/pages/notion-tasks";
 import NotFound from "@/pages/not-found";
 
 function AppRouter() {
@@ -20,9 +22,11 @@ function AppRouter() {
     <Switch>
       <Route path="/" component={InstagramPage} />
       <Route path="/analytics" component={AnalyticsPage} />
+      <Route path="/seo" component={SEOPage} />
       <Route path="/calendar" component={CalendarPage} />
       <Route path="/competitors" component={CompetitorsPage} />
       <Route path="/news" component={NewsPage} />
+      <Route path="/notion" component={NotionTasksPage} />
       <Route component={NotFound} />
     </Switch>
   );

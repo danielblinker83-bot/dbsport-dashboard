@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, TrendingUp, TrendingDown, Minus, Trash2, ArrowUpDown } from "lucide-react";
+import { Plus, TrendingUp, TrendingDown, Minus, Trash2, ArrowUpDown, Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { Competitor } from "@shared/schema";
 
@@ -55,7 +55,7 @@ export default function CompetitorsPage() {
       setOpen(false);
       setName("");
       setHandle("");
-      toast({ title: "Competitor toegevoegd" });
+      toast({ title: "Concurrent toegevoegd" });
     },
   });
 
@@ -65,7 +65,7 @@ export default function CompetitorsPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/competitors"] });
-      toast({ title: "Competitor verwijderd" });
+      toast({ title: "Concurrent verwijderd" });
     },
   });
 
@@ -104,6 +104,10 @@ export default function CompetitorsPage() {
     createMutation.mutate({ name, platform, handle });
   };
 
+  const handleExport = () => {
+    window.open("/api/export/competitors", "_blank");
+  };
+
   // Summary stats
   const totalCompetitors = new Set(competitors.map((c) => c.name)).size;
   const avgFollowers = competitors.length
@@ -114,54 +118,60 @@ export default function CompetitorsPage() {
     <div className="p-6 max-w-7xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-xl font-semibold" data-testid="text-page-title">Competitor Tracker</h1>
-          <p className="text-sm text-muted-foreground mt-1">{totalCompetitors} competitors across {competitors.length} accounts</p>
+          <h1 className="text-xl font-semibold" data-testid="text-page-title">Concurrenten</h1>
+          <p className="text-sm text-muted-foreground mt-1">{totalCompetitors} concurrenten over {competitors.length} accounts</p>
         </div>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button data-testid="button-add-competitor">
-              <Plus className="w-4 h-4 mr-2" />
-              Add Competitor
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle>Add Competitor</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4 mt-2">
-              <Input placeholder="Competitor name" value={name} onChange={(e) => setName(e.target.value)} data-testid="input-competitor-name" />
-              <div className="grid grid-cols-2 gap-3">
-                <Select value={platform} onValueChange={setPlatform}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="instagram">Instagram</SelectItem>
-                    <SelectItem value="youtube">YouTube</SelectItem>
-                    <SelectItem value="tiktok">TikTok</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Input placeholder="@handle" value={handle} onChange={(e) => setHandle(e.target.value)} data-testid="input-competitor-handle" />
-              </div>
-              <Button onClick={handleCreate} className="w-full" disabled={createMutation.isPending} data-testid="button-submit-competitor">
-                Add Competitor
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={handleExport} data-testid="button-export-competitors">
+            <Download className="w-4 h-4 mr-1.5" />
+            CSV
+          </Button>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button data-testid="button-add-competitor">
+                <Plus className="w-4 h-4 mr-2" />
+                Concurrent toevoegen
               </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle>Concurrent toevoegen</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4 mt-2">
+                <Input placeholder="Naam concurrent" value={name} onChange={(e) => setName(e.target.value)} data-testid="input-competitor-name" />
+                <div className="grid grid-cols-2 gap-3">
+                  <Select value={platform} onValueChange={setPlatform}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="instagram">Instagram</SelectItem>
+                      <SelectItem value="youtube">YouTube</SelectItem>
+                      <SelectItem value="tiktok">TikTok</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Input placeholder="@handle" value={handle} onChange={(e) => setHandle(e.target.value)} data-testid="input-competitor-handle" />
+                </div>
+                <Button onClick={handleCreate} className="w-full" disabled={createMutation.isPending} data-testid="button-submit-competitor">
+                  Toevoegen
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <Card className="bg-card border-card-border">
           <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Competitors</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Concurrenten</p>
             <p className="text-xl font-semibold tabular-nums">{totalCompetitors}</p>
           </CardContent>
         </Card>
         <Card className="bg-card border-card-border">
           <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Avg Followers</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Gem. Volgers</p>
             <p className="text-xl font-semibold tabular-nums">{avgFollowers.toLocaleString()}</p>
           </CardContent>
         </Card>
@@ -173,7 +183,7 @@ export default function CompetitorsPage() {
         </Card>
         <Card className="bg-card border-card-border">
           <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Growing</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">Groeiend</p>
             <p className="text-xl font-semibold tabular-nums text-green-400">{competitors.filter((c) => c.growthTrend === "up").length}</p>
           </CardContent>
         </Card>
@@ -183,11 +193,11 @@ export default function CompetitorsPage() {
       <Card className="bg-card border-card-border">
         <CardContent className="p-0">
           {isLoading ? (
-            <div className="p-8 text-center text-muted-foreground text-sm">Loading...</div>
+            <div className="p-8 text-center text-muted-foreground text-sm">Laden...</div>
           ) : competitors.length === 0 ? (
             <div className="p-8 text-center text-muted-foreground text-sm">
-              <p>No competitors tracked yet</p>
-              <p className="text-xs mt-1">Click "Add Competitor" to get started</p>
+              <p>Nog geen concurrenten bijgehouden</p>
+              <p className="text-xs mt-1">Klik op "Concurrent toevoegen" om te beginnen</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -195,18 +205,18 @@ export default function CompetitorsPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead className="cursor-pointer" onClick={() => toggleSort("name")}>
-                      <div className="flex items-center gap-1">Name <ArrowUpDown className="w-3 h-3" /></div>
+                      <div className="flex items-center gap-1">Naam <ArrowUpDown className="w-3 h-3" /></div>
                     </TableHead>
                     <TableHead>Platform</TableHead>
                     <TableHead>Handle</TableHead>
                     <TableHead className="cursor-pointer text-right" onClick={() => toggleSort("followers")}>
-                      <div className="flex items-center gap-1 justify-end">Followers <ArrowUpDown className="w-3 h-3" /></div>
+                      <div className="flex items-center gap-1 justify-end">Volgers <ArrowUpDown className="w-3 h-3" /></div>
                     </TableHead>
                     <TableHead className="cursor-pointer text-right" onClick={() => toggleSort("avgEngagement")}>
                       <div className="flex items-center gap-1 justify-end">Engagement <ArrowUpDown className="w-3 h-3" /></div>
                     </TableHead>
                     <TableHead className="cursor-pointer text-right" onClick={() => toggleSort("postingFrequency")}>
-                      <div className="flex items-center gap-1 justify-end">Frequency <ArrowUpDown className="w-3 h-3" /></div>
+                      <div className="flex items-center gap-1 justify-end">Frequentie <ArrowUpDown className="w-3 h-3" /></div>
                     </TableHead>
                     <TableHead>Trend</TableHead>
                     <TableHead>Recent</TableHead>

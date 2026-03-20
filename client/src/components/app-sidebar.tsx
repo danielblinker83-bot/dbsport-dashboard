@@ -1,4 +1,4 @@
-import { Instagram, BarChart3, CalendarDays, Users, Newspaper } from "lucide-react";
+import { Instagram, BarChart3, CalendarDays, Users, Newspaper, Search, Download, ListChecks } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import {
   Sidebar,
@@ -14,11 +14,13 @@ import {
 } from "@/components/ui/sidebar";
 
 const navItems = [
-  { title: "Instagram", url: "/", icon: Instagram },
+  { title: "Content", url: "/", icon: Instagram },
   { title: "Analytics", url: "/analytics", icon: BarChart3 },
-  { title: "Calendar", url: "/calendar", icon: CalendarDays },
-  { title: "Competitors", url: "/competitors", icon: Users },
-  { title: "News", url: "/news", icon: Newspaper },
+  { title: "SEO", url: "/seo", icon: Search },
+  { title: "Kalender", url: "/calendar", icon: CalendarDays },
+  { title: "Concurrenten", url: "/competitors", icon: Users },
+  { title: "Nieuws", url: "/news", icon: Newspaper },
+  { title: "Notion Taken", url: "/notion", icon: ListChecks },
 ];
 
 export function AppSidebar() {
@@ -42,7 +44,7 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Management</SidebarGroupLabel>
+          <SidebarGroupLabel>Beheer</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {navItems.map((item) => {

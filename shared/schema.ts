@@ -14,11 +14,14 @@ export const instagramPosts = sqliteTable("instagram_posts", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   caption: text("caption").notNull(),
   postType: text("post_type").notNull(), // reel, carousel, story, single
-  status: text("status").notNull(), // scheduled, draft, published, backlog
+  status: text("status").notNull(), // idee, tekst_klaar, visual_klaar, ingepland, gepost
+  contentPillar: text("content_pillar"), // expertise, motivatie, behind_the_scenes, aanbod, persoonlijk
   scheduledDate: text("scheduled_date"),
   publishedDate: text("published_date"),
   imageUrl: text("image_url"),
   hashtags: text("hashtags"), // JSON string array
+  sortOrder: integer("sort_order").default(0),
+  notionTaskId: text("notion_task_id"), // linked Notion task ID
 });
 
 // Competitors
@@ -76,3 +79,25 @@ export type InsertNewsItem = z.infer<typeof insertNewsItemSchema>;
 export type NewsItem = typeof newsItems.$inferSelect;
 export type InsertCalendarEvent = z.infer<typeof insertCalendarEventSchema>;
 export type CalendarEvent = typeof calendarEvents.$inferSelect;
+
+// Content pillar config
+export const CONTENT_PILLARS = {
+  expertise: { label: "Expertise", color: "#3B82F6" },
+  motivatie: { label: "Motivatie", color: "#F59E0B" },
+  behind_the_scenes: { label: "Behind the Scenes", color: "#8B5CF6" },
+  aanbod: { label: "Aanbod", color: "#0DA532" },
+  persoonlijk: { label: "Persoonlijk", color: "#EC4899" },
+} as const;
+
+export type ContentPillar = keyof typeof CONTENT_PILLARS;
+
+// Kanban statuses
+export const KANBAN_STATUSES = {
+  idee: { label: "Idee", color: "#6B7280" },
+  tekst_klaar: { label: "Tekst klaar", color: "#F59E0B" },
+  visual_klaar: { label: "Visual klaar", color: "#8B5CF6" },
+  ingepland: { label: "Ingepland", color: "#3B82F6" },
+  gepost: { label: "Gepost", color: "#0DA532" },
+} as const;
+
+export type KanbanStatus = keyof typeof KANBAN_STATUSES;
